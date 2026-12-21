@@ -1,0 +1,26 @@
+name: Isolated PR and CI demo
+
+on:
+  push:
+    branches: ["leia/agent-skills-pr-ci-check-20261221"]
+  pull_request:
+    branches: ["main"]
+    paths: ["checks/pr-ci-demo/**", ".github/workflows/pr-ci-demo.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Run five tests on synthetic temporary pages
+        run: python checks/pr-ci-demo/check_demo.py
